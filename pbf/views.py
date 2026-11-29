@@ -461,7 +461,7 @@ spirit_presence = frozendict({
         'ManualPlaceholder': tuple((449 + 73 * i, y, 0.0 if i == 6 else 1.0) for y in (118, 222) for i in range(7)),
 })
 
-spirit_additional_cards = frozendict({
+spirit_additional_cards: frozendict[str, list[str]] = frozendict({
     'Dark FireShadows': ['Unquenchable Flames'],
     'NourishingEarth': ['Voracious Growth'],
     'SparkingLightning': ['Smite the Land with Fulmination'],
@@ -471,7 +471,7 @@ spirit_additional_cards = frozendict({
     'LocusSerpent': ['Pull Beneath the Hungry Earth'],
 })
 
-spirit_remove_cards = frozendict({
+spirit_remove_cards: frozendict[str, list[str]] = frozendict({
     'NourishingEarth': ['A Year of Perfect Stillness'],
     'SparkingLightning': ['Raging Storm'],
     'TanglesGreen': ['Gift of Proliferation'],

@@ -1515,7 +1515,7 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             ],
 })
 
-card_thresholds = frozendict({
+card_thresholds: frozendict[str, list[tuple[int, int, str]]] = frozendict({
 # Unique
 "Blinding Glare": [ (40, 72, '5S') ],
 "Blooming of the Rocks and Trees": [ (40, 80, '3P') ],
