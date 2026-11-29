@@ -61,7 +61,7 @@ Run the type checker:
 
 ```
 uv run mypy .
-uv run mypy --strict pbf/{admin,models,views}.py
+uv run mypy --strict pbf/{admin,api,models,views}.py
 ```
 
 ## Making a new admin account for your instance
