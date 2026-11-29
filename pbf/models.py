@@ -248,16 +248,16 @@ class Card(models.Model):
                 Threshold(2, y + 8, num_healing_cards == 0),
             ]
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocGame:
         attr: str
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocPlayer:
         ids: tuple[int, ...]
         attr: str
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocImpending:
         ids: tuple[int, ...]
 
