@@ -307,7 +307,7 @@ async def help(interaction: discord.Interaction, topic: Literal['general', 'admi
     match topic:
         case "admin":
             text = "\n".join(( #noqa: FLY002
-                "/createrole N to create the role N-pbp",
+                "`/createrole N` to create the role N-pbp",
                 "`/host` and `/unhost` to add/remove hosts (hosts can can add/remove players to/from PBP roles)",
             ))
         case "role":
