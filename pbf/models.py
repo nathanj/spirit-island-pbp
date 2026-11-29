@@ -254,12 +254,12 @@ class Card(models.Model):
 
     @dataclass
     class LocPlayer:
-        ids: list[int]
+        ids: tuple[int, ...]
         attr: str
 
     @dataclass
     class LocImpending:
-        ids: list[int]
+        ids: tuple[int, ...]
 
     type Location = LocGame | LocPlayer | LocImpending
 
@@ -277,11 +277,11 @@ class Card(models.Model):
         for loc in ('hand', 'discard', 'play', 'selection', 'days', 'scenario'):
             if (players := getattr(self, loc).filter(game=game).values_list('id', 'spirit__name', named=True)):
                 names = " and ".join(player.spirit__name for player in players)
-                locs.append((Card.LocPlayer([player.id for player in players], loc), f"{names}'s {loc}"))
+                locs.append((Card.LocPlayer(tuple(player.id for player in players), loc), f"{names}'s {loc}"))
 
         # Impending
         if (impends := self.gameplayerimpendingwithenergy_set.filter(gameplayer__game=game)):
-            locs.append((Card.LocImpending([impend.id for impend in impends]), 'impending'))
+            locs.append((Card.LocImpending(tuple(impend.id for impend in impends)), 'impending'))
 
         return locs
 
