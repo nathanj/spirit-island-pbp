@@ -891,61 +891,61 @@ class GamePlayerImpendingWithEnergy(models.Model):
     def cost_with_scenario(self) -> int:
         return self.card.cost - (1 if self.card.speed == Card.Speed.FAST and self.gameplayer.game.scenario == 'Blitz' else 0)
 
-spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = frozendict({
-        'EnticingBringer': [
+spirit_thresholds: frozendict[str, tuple[tuple[int, int, str | tuple[str, ...]], ...]] = frozendict({
+        'EnticingBringer': (
             (360, 450, '2M2A'),
             (360, 515, '3M'),
             (635, 450, '2M1A'),
             (635, 485, '2M2N'),
             (635, 530, '3M2A1N'),
             (635, 575, '4M3A2N'),
-            ],
-        'ViolenceBringer': [
+            ),
+        'ViolenceBringer': (
             (650, 450, '1M1A'),
             (650, 490, '2M1A1N'),
             (650, 530, '3M2A1N'),
-            ],
-        'Bringer': [
+            ),
+        'Bringer': (
             (360, 450, '2M2A'),
             (360, 515, '3M'),
             (650, 450, '1M1A'),
             (650, 490, '2M1A1N'),
             (650, 530, '3M2A1N'),
-            ],
-        'ExploratoryBringer': [
+            ),
+        'ExploratoryBringer': (
             (360, 450, '2M2A'),
             (360, 515, '3M'),
             (650, 450, '1M1A'),
             (650, 490, '2M1A1N'),
             (650, 530, '3M2A1N'),
-            ],
-        'Downpour': [
+            ),
+        'Downpour': (
             (360, 480, '1A3W'),
             (360, 530, '5W1E'),
             (360, 580, '3A9W2E'),
             (650, 480, '3W2P'),
             (650, 530, '5W1E2P'),
             (650, 580, '7W2E3P'),
-            ],
-        'Earth': [
+            ),
+        'Earth': (
             (370, 440, '1S2E2P'),
             (370, 480, '2S3E2P'),
             (370, 520, '2S4E3P'),
-            ],
-        'NourishingEarth': [
+            ),
+        'NourishingEarth': (
             (0, 530, '1W1P'),
             (0, 550, '1W2P'),
             (0, 575, '1W1E2P'),
             (370, 440, '1S2E2P'),
             (370, 480, '2S3E2P'),
             (370, 520, '2S4E3P'),
-            ],
-        'ResilienceEarth': [
+            ),
+        'ResilienceEarth': (
             (370, 440, '1S2E2P'),
             (370, 480, '2S3E2P'),
             (370, 520, '2S4E3P'),
-            ],
-        'MightEarth': [
+            ),
+        'MightEarth': (
             (370, 440, '1S2E2P'),
             (370, 480, '2S3E2P'),
             (370, 520, '2S4E3P'),
@@ -953,44 +953,44 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (-5, 535, '1S2E'),
             (-5, 565, '2P3E'),
             (-5, 595, '1S3P'),
-            ],
-        'EncircleFangs': [
+            ),
+        'EncircleFangs': (
             (360, 450, '1P2N'),
             (360, 505, '1M3N'),
             (360, 570, '1M2P4N'),
             (625, 440, '1M1F4N'),
             (625, 480, '1M2F5N'),
-            ],
-        'Fangs': [
+            ),
+        'Fangs': (
             (360, 440, '2N'),
             (360, 480, '2P3N'),
             (360, 520, '2N'),
             (625, 440, '1M1F4N'),
             (625, 480, '1M2F5N'),
-            ],
-        'UnconstrainedFangs': [
+            ),
+        'UnconstrainedFangs': (
             (360, 440, '2N'),
             (360, 480, '2P3N'),
             (360, 520, '2N'),
             (625, 440, '1M1F4N'),
             (625, 480, '1M2F5N'),
-            ],
-        'Finder': [
+            ),
+        'Finder': (
             (360, 455, '2M2A'),
             (360, 495, '2S2A'),
             (360, 535, '2M4A3W'),
             (648, 465, '1A2W'),
             (648, 505, '2A2E'),
             (648, 545, '3A2P'),
-            ],
-        'Fractured': [
+            ),
+        'Fractured': (
             (360, 495, '3M1A'),
             (360, 540, '2S2M'),
             (360, 595, '3S2A'),
             (640, 470, '1S2M2A'),
             (640, 555, '2S3M2A'),
-            ],
-        'RegrowthGreen': [
+            ),
+        'RegrowthGreen': (
             (365, 440, '1M2P'),
             (365, 480, '2M3P'),
             (365, 520, '3M4P'),
@@ -998,8 +998,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (645, 490, '1W3P'),
             (645, 530, '2W4P'),
             (645, 580, '3W5P'),
-            ],
-        'TanglesGreen': [
+            ),
+        'TanglesGreen': (
             (365, 445, '1S2P'),
             (365, 485, '2S3P'),
             (365, 525, '2S4P'),
@@ -1007,16 +1007,16 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (645, 440, '1W3P'),
             (645, 480, '2W4P'),
             (645, 520, '3W1E5P'),
-            ],
-        'Green': [
+            ),
+        'Green': (
             (365, 440, '1M2P'),
             (365, 480, '2M3P'),
             (365, 520, '3M4P'),
             (645, 440, '1W3P'),
             (645, 480, '2W4P'),
             (645, 520, '3W1E5P'),
-            ],
-        'Spreading HostilityKeeper': [
+            ),
+        'Spreading HostilityKeeper': (
             (365, 440, '2S1F2P'),
             (365, 480, '2S2F3P'),
             (365, 520, '4P'),
@@ -1024,8 +1024,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (635, 480, '1P'),
             (635, 520, '3P'),
             (635, 560, '1A'),
-            ],
-        'Keeper': [
+            ),
+        'Keeper': (
             (365, 440, '2S1F2P'),
             (365, 480, '2S2F3P'),
             (365, 520, '4P'),
@@ -1033,31 +1033,31 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (635, 480, '1P'),
             (635, 520, '3P'),
             (635, 560, '1A'),
-            ],
-        'Lightning': [
+            ),
+        'Lightning': (
             (363, 440, '3F2A'),
             (363, 475, '4F3A'),
             (363, 510, '5F4A1W'),
             (363, 545, '5F5A2W'),
-            ],
-        'SparkingLightning': [
+            ),
+        'SparkingLightning': (
             (365, 445, '2S5F3A'),
             (365, 520, '2F2A'),
             (365, 550, '1S3F2A'),
-            ],
-        'ImmenseLightning': [
+            ),
+        'ImmenseLightning': (
             (363, 440, '3F2A'),
             (363, 475, '4F3A'),
             (363, 510, '5F4A1W'),
             (363, 545, '5F5A2W'),
-            ],
-        'PandemoniumLightning': [
+            ),
+        'PandemoniumLightning': (
             (363, 450, '3F2A'),
             (363, 475, '4F3A'),
             (363, 500, '5F4A1M'),
             (363, 525, '5F5A2M'),
-            ],
-        'WindLightning': [
+            ),
+        'WindLightning': (
             (363, 440, '3F2A'),
             (363, 475, '4F3A'),
             (363, 510, '5F4A1W'),
@@ -1066,8 +1066,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (0, 520, '3A'),
             (0, 550, '4A1W'),
             (0, 580, '5A2W'),
-            ],
-        'LairLure': [
+            ),
+        'LairLure': (
             (360, 463, '1M'),
             (360, 510, '3M1A'),
             (360, 565, '4M1A'),
@@ -1075,8 +1075,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 500, '2P'),
             (650, 530, '4P1N'),
             (650, 560, '6P'),
-            ],
-        'Lure': [
+            ),
+        'Lure': (
             (360, 480, '2M'),
             (360, 510, '2M1A'),
             (360, 540, '3M2A1N'),
@@ -1085,8 +1085,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 500, '2P'),
             (650, 530, '4P1N'),
             (650, 560, '6P'),
-            ],
-        'Minds': [
+            ),
+        'Minds': (
             (360, 435, '2A1N'),
             (360, 475, '3A1W2N'),
             (360, 515, '1F4A2N'),
@@ -1094,8 +1094,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (640, 490, '2A3N'),
             (640, 530, '3A4N'),
             (640, 570, '4A1E5N'),
-            ],
-        'StrandedMist': [
+            ),
+        'StrandedMist': (
             (360, 435, '1M2A1W'),
             (360, 480, '2M3A2W'),
             (360, 525, '4M4A3W'),
@@ -1103,8 +1103,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 435, '1A2W'),
             (650, 475, '2A3W'),
             (650, 515, '3A4W'),
-            ],
-        'Mist': [
+            ),
+        'Mist': (
             (360, 435, '1M2A1W'),
             (360, 480, '2M3A2W'),
             (360, 525, '4M4A3W'),
@@ -1112,88 +1112,88 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 435, '1A2W'),
             (650, 475, '2A3W'),
             (650, 515, '3A4W'),
-            ],
-        'DeepsOcean': [
+            ),
+        'DeepsOcean': (
             (360, 475, '2W'),
             (360, 500, '4W2E'),
             (360, 585, '2M3W'),
             (640, 485, '2W'),
             (640, 515, '3W'),
             (640, 565, '3M4W3E'),
-            ],
-        'Ocean': [
+            ),
+        'Ocean': (
             (370, 495, '1M1A2W'),
             (370, 535, '2M1A3W'),
             (370, 570, '3M2A4W'),
             (645, 495, '2W1E'),
             (645, 535, '3W2E'),
             (645, 570, '4W3E'),
-            ],
-        'River': [
+            ),
+        'River': (
             (365, 440, '1S2W'),
             (365, 480, '2S3W'),
             (365, 520, '3S4W1E'),
-            ],
-        'HavenRiver': [
+            ),
+        'HavenRiver': (
             (365, 470, '1S1W'),
             (365, 500, '1S2W1E'),
             (365, 540, '1S1N'),
             (365, 585, '1S1W2P'),
-            ],
-        'TravelRiver': [
+            ),
+        'TravelRiver': (
             (365, 440, '1S2W'),
             (365, 480, '2S3W'),
             (365, 520, '3S4W1E'),
-            ],
-        'SunshineRiver': [
+            ),
+        'SunshineRiver': (
             (365, 440, '1S2W'),
             (365, 480, '2S3W'),
             (365, 520, '3S4W1E'),
             (698, 450, '2S'),
             (698, 478, '3S1W'),
             (698, 505, '4S2W'),
-            ],
-        'LocusSerpent': [
+            ),
+        'LocusSerpent': (
             (360, 445, '2W1E'),
             (360, 550, '2M2E1P'),
             (638, 440, '1F1E'),
             (638, 495, '2M2E'),
             (638, 555, '5M6F6E'),
-            ],
-        'Serpent': [
+            ),
+        'Serpent': (
             (360, 440, '2F1W1P'),
             (360, 500, '2W3E2P'),
             (360, 560, '3F3W3E3P'),
             (638, 440, '1F1E'),
             (638, 495, '2M2E'),
             (638, 555, '5M6F6E'),
-            ],
-        'Shadows': [
+            ),
+        'Shadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'Dark FireShadows': [
+            ),
+        'Dark FireShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'ReachShadows': [
+            ),
+        'ReachShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'MadnessShadows': [
+            ),
+        'MadnessShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'AmorphousShadows': [
+            ),
+        'AmorphousShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'ForebodingShadows': [
+            ),
+        'ForebodingShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
@@ -1201,20 +1201,20 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (-5, 525, '1M'),
             (-5, 560, '2F'),
             (-5, 580, '2M4A'),
-            ],
-        'ExploratoryShadows': [
+            ),
+        'ExploratoryShadows': (
             (365, 440, '2M1F'),
             (365, 475, '3M2F'),
             (365, 515, '4M3F2A'),
-            ],
-        'IntensifyMemory': [
+            ),
+        'IntensifyMemory': (
             (365, 430, '2E'),
             (365, 465, '1A2E'),
             (365, 500, '2M3A4E'),
             (645, 430, '1M'),
             (645, 465, '2M1A'),
-            ],
-        'MentorMemory': [
+            ),
+        'MentorMemory': (
             (365, 430, '2E'),
             (365, 465, '1A2E'),
             (365, 500, '2M3A4E'),
@@ -1222,15 +1222,15 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (645, 477, '3A2E'),
             (645, 520, '1S4A3E'),
             (645, 575, '1A'),
-            ],
-        'Memory': [
+            ),
+        'Memory': (
             (365, 430, '2E'),
             (365, 465, '1A2E'),
             (365, 500, '2M3A4E'),
             (645, 430, '1M'),
             (645, 465, '2M1A'),
-            ],
-        'Starlight': [
+            ),
+        'Starlight': (
             (655, 90, '3A'),
             (655, 120, '3E'),
             (655, 210, '3F'),
@@ -1240,44 +1240,44 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (655, 445, '2M'),
             (655, 475, '3M'),
             (655, 575, '4S'),
-            ],
-        'Stone': [
+            ),
+        'Stone': (
             (363, 435, '2E'),
             (363, 495, '4E'),
             (363, 530, '6E1P'),
             (650, 465, '3E'),
             (650, 505, '5E'),
             (650, 545, '7E2S'),
-            ],
-        'WarriorThunderspeaker': [
+            ),
+        'WarriorThunderspeaker': (
             (370, 425, '4A'),
             (370, 455, '1N'),
             (630, 450, '1S2F'),
             (630, 492, '3S3F'),
-            ],
-        'TacticianThunderspeaker': [
+            ),
+        'TacticianThunderspeaker': (
             (370, 425, '4A'),
             (370, 455, '1N'),
             (640, 425, '4A'),
             (640, 455, '2S1F'),
             (640, 495, '4S3F'),
-            ],
-        'Thunderspeaker': [
+            ),
+        'Thunderspeaker': (
             (370, 425, '4A'),
             (370, 455, '1N'),
             (640, 425, '4A'),
             (640, 455, '2S1F'),
             (640, 495, '4S3F'),
-            ],
-        'Trickster': [
+            ),
+        'Trickster': (
             (360, 415, '1M1F2A'),
             (360, 565, '2M1F2A'),
             (650, 415, '3M'),
             (650, 450, '3A'),
-            (650, 490, ['3S', '3F']),
+            (650, 490, ('3S', '3F')),
             (650, 530, '3N'),
-            ],
-        'Vengeance': [
+            ),
+        'Vengeance': (
             (360, 455, '1F3N'),
             (360, 495, '1W2F4N'),
             (360, 545, '3W3F5N'),
@@ -1285,8 +1285,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 465, '3F1N'),
             (650, 505, '4F2N'),
             (650, 545, '5F2A2N'),
-            ],
-        'Volcano': [
+            ),
+        'Volcano': (
             (360, 455, '2F2E'),
             (360, 495, '3F3E'),
             (360, 530, '4F2A4E'),
@@ -1295,8 +1295,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (653, 445, '3F'),
             (653, 485, '4E4F'),
             (653, 525, '5F'),
-            ],
-        'TransformingWildfire': [
+            ),
+        'TransformingWildfire': (
             (360, 445, '1P'),
             (360, 475, '3P'),
             (360, 510, '4F2A'),
@@ -1304,8 +1304,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (640, 445, '4F1P'),
             (640, 500, '3F1E2P'),
             (640, 560, '1S3F1N'),
-            ],
-        'Wildfire': [
+            ),
+        'Wildfire': (
             (360, 445, '1P'),
             (360, 475, '3P'),
             (360, 510, '4F2A'),
@@ -1313,44 +1313,44 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (640, 445, '4F1P'),
             (640, 485, '4F2P'),
             (640, 525, '5F2P2E'),
-            ],
-        'Teeth': [
+            ),
+        'Teeth': (
             (360, 430, '1F1N'),
             (360, 465, '2F1E2N'),
             (360, 500, '3F1E3N'),
             (360, 535, '4F2E5N'),
-            ],
-        'Eyes': [
+            ),
+        'Eyes': (
             (360, 430, '1M2P'),
             (360, 465, '2M3P'),
             (360, 500, '2M2A4P'),
             (360, 535, '3M3A5P'),
-            ],
-        'Mud': [
+            ),
+        'Mud': (
             (360, 425, '1W'),
             (360, 460, '1M2W1E'),
             (360, 495, '2M3W2E'),
             (360, 530, '3M4W3E2P'),
-            ],
-        'Heat': [
+            ),
+        'Heat': (
             (360, 425, '2F2A'),
             (360, 460, '3F2E'),
             (360, 495, '4F1A3E'),
             (360, 530, '5F2A3E'),
-            ],
-        'Whirlwind': [
+            ),
+        'Whirlwind': (
             (360, 425, '1S2A'),
             (360, 460, '2S3A'),
             (360, 495, '2S4A'),
             (360, 530, '3S5A'),
-            ],
-        'Behemoth': [
+            ),
+        'Behemoth': (
             (358, 508, '2F1E'),
             (358, 540, '3F1E1P'),
             (358, 572, '4F2E1P'),
             (358, 604, '5F2E2P'),
-            ],
-        'Breath': [
+            ),
+        'Breath': (
             (356, 492, '2M1N'),
             (356, 528, '3M1A1N'),
             (356, 564, '4M2A2N'),
@@ -1358,8 +1358,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 510, '2M1A'),
             (650, 560, '4M3A'),
             (650, 600, '3M2N'),
-            ],
-        'Earthquakes': [
+            ),
+        'Earthquakes': (
             (350, 460, '1E'),
             (350, 500, '1M1E'),
             (350, 540, '1M2E'),
@@ -1367,8 +1367,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (630, 475, '2F3E'),
             (630, 525, '3F4E'),
             (630, 580, '4F5E'),
-            ],
-        'Gaze': [
+            ),
+        'Gaze': (
             (350, 470, '2S'),
             (350, 510, '3S1F'),
             (350, 550, '4S2F1A'),
@@ -1377,8 +1377,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 512, '3S1W'),
             (650, 552, '3S1P'),
             (650, 592, '3S1W1P'),
-            ],
-        'Roots': [
+            ),
+        'Roots': (
             (350, 508, '1S1P'),
             (350, 538, '1S1E2P'),
             (350, 568, '2S1E3P'),
@@ -1386,8 +1386,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (650, 508, '1S1M2P'),
             (650, 538, '2S1M3P'),
             (650, 568, '2S2M4P'),
-            ],
-        'Vigil': [
+            ),
+        'Vigil': (
             (350, 415, '2S1E'),
             (350, 490, '3S1E'),
             (350, 538, '4S2E'),
@@ -1395,8 +1395,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (655, 415, '1N'),
             (655, 460, '1S2A3N'),
             (655, 530, '2S3A4N'),
-            ],
-        'Voice': [
+            ),
+        'Voice': (
             (350, 475, '1A'),
             (350, 505, '3A'),
             (350, 538, '5A'),
@@ -1404,16 +1404,16 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (655, 445, '1M2A'),
             (655, 485, '1S2A'),
             (655, 535, '1S1M4A'),
-            ],
-        'Waters': [
+            ),
+        'Waters': (
             (355, 492, '2W'),
             (355, 535, '3W1N'),
             (355, 580, '5W2P2N'),
             (655, 492, '2N'),
             (655, 535, '1W3N'),
             (655, 580, '2F2W5N'),
-            ],
-        'Waters - Renew': [
+            ),
+        'Waters - Renew': (
             (355, 492, '2W'),
             (355, 535, '3W1N'),
             (355, 580, '5W2P2N'),
@@ -1421,8 +1421,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (655, 510, '2W1P'),
             (655, 540, '3W1P'),
             (655, 570, '1S4W2P'),
-            ],
-        'Waters - Ruin': [
+            ),
+        'Waters - Ruin': (
             (353, 480, '1N'),
             (353, 510, '1F3N'),
             (353, 540, '1S2F4N'),
@@ -1430,8 +1430,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (655, 492, '2N'),
             (655, 535, '1W3N'),
             (655, 580, '2F2W5N'),
-            ],
-        'Rot': [
+            ),
+        'Rot': (
             (356, 450, '1M1W2P'),
             (356, 485, '1E2P'),
             (356, 530, '3P'),
@@ -1441,8 +1441,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (645, 520, '1M2W'),
             (645, 555, '2W'),
             (645, 590, '4W3P'),
-            ],
-        'Round DownRot': [
+            ),
+        'Round DownRot': (
             (356, 450, '1M1W2P'),
             (356, 485, '1E2P'),
             (356, 530, '3P'),
@@ -1452,8 +1452,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (645, 520, '1M2W'),
             (645, 555, '2W'),
             (645, 590, '4W3P'),
-            ],
-        'v1.2.1Covets': [
+            ),
+        'v1.2.1Covets': (
             (360, 487, '1E'),
             (360, 522, '1F2A2E'),
             (360, 580, '2S2F3E'),
@@ -1468,8 +1468,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (667, 1052, '1S1E1N'),
             (667, 1081, '3S1E2N'),
             (667, 1110, '3S2E3N'),
-            ],
-        'v1.3Covets': [
+            ),
+        'v1.3Covets': (
             # Scent of Shining Earth
             (360, 487, '1E'),
             (360, 522, '2F2E'),
@@ -1490,8 +1490,8 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (667, 1052, '2S'),
             (667, 1081, '3S2E2N'),
             (667, 1110, '4S3E3N'),
-            ],
-        'v1.4Covets': [
+            ),
+        'v1.4Covets': (
             # Scent of Shining Earth
             (360, 487, '1E'),
             (360, 522, '2F2E'),
@@ -1512,116 +1512,116 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             (667, 1052, '2S'),
             (667, 1081, '3S2E2N'),
             (667, 1110, '4S2E2N'),
-            ],
+            ),
 })
 
-card_thresholds: frozendict[str, list[tuple[int, int, str]]] = frozendict({
+card_thresholds: frozendict[str, tuple[tuple[int, int, str], ...]] = frozendict({
 # Unique
-"Blinding Glare": [ (40, 72, '5S') ],
-"Blooming of the Rocks and Trees": [ (40, 80, '3P') ],
-"Flash-Fires": [ (40, 79, '2A') ],
-"Shape the Self Anew": [ (40, 75, '4M') ],
-"Share Secrets of Survival": [ (40, 79, '3A') ],
-"Swallowed by the Endless Dark": [ (35, 80, '3M3A') ],
+"Blinding Glare": ( (40, 72, '5S'), ),
+"Blooming of the Rocks and Trees": ( (40, 80, '3P'), ),
+"Flash-Fires": ( (40, 79, '2A'), ),
+"Shape the Self Anew": ( (40, 75, '4M'), ),
+"Share Secrets of Survival": ( (40, 79, '3A'), ),
+"Swallowed by the Endless Dark": ( (35, 80, '3M3A'), ),
 
 # Minor
-"Absorb Corruption": [ (42, 78, '2P') ],
-"Call of the Dahan Ways": [ (40, 76, '2M') ],
-"Carapaced Land": [ (40, 78, '2E') ],
-"Domesticated Animals Go Berserk": [ (40, 77, '3M') ],
-"Drought": [ (40, 79, '3S') ],
-"Favor of the Sun and Star-Lit Dark": [ (40, 78, '2S') ],
-"Inflame the Fires of Life": [ (40, 79, '3N') ],
-"Nature's Resilience": [ (40, 78, '2W') ],
-"Renewing Rain": [ (40, 78, '3P') ],
-"Sap the Strength of Multitudes": [ (40, 76, '1A') ],
-"Savage Mawbeasts": [ (40, 79, '3N') ],
-"Scour the Land": [ (40, 78, '3A') ],
-"Steam Vents": [ (41, 79, '3E') ],
-"Strong and Constant Currents": [ (40, 80, '2W') ],
-"Unquenchable Flames": [ (35, 78, '2F') ],
-"Visions of Fiery Doom": [ (40, 78, '2F') ],
+"Absorb Corruption": ( (42, 78, '2P'), ),
+"Call of the Dahan Ways": ( (40, 76, '2M'), ),
+"Carapaced Land": ( (40, 78, '2E'), ),
+"Domesticated Animals Go Berserk": ( (40, 77, '3M'), ),
+"Drought": ( (40, 79, '3S'), ),
+"Favor of the Sun and Star-Lit Dark": ( (40, 78, '2S'), ),
+"Inflame the Fires of Life": ( (40, 79, '3N'), ),
+"Nature's Resilience": ( (40, 78, '2W'), ),
+"Renewing Rain": ( (40, 78, '3P'), ),
+"Sap the Strength of Multitudes": ( (40, 76, '1A'), ),
+"Savage Mawbeasts": ( (40, 79, '3N'), ),
+"Scour the Land": ( (40, 78, '3A'), ),
+"Steam Vents": ( (41, 79, '3E'), ),
+"Strong and Constant Currents": ( (40, 80, '2W'), ),
+"Unquenchable Flames": ( (35, 78, '2F'), ),
+"Visions of Fiery Doom": ( (40, 78, '2F'), ),
 
 # Major
-"Accelerated Rot": [ (30, 78, '3S2W3P') ],
-"Angry Bears": [ (35, 76, '2F3N') ],
-"Bargains of Power and Protection": [ (30, 82, '3S2W2E') ],
-"Blazing Renewal": [ (30, 80, '3F3E2P') ],
-"Bloodwrack Plague": [ (35, 74, '2E4N') ],
-"Cast Down into the Briny Deep": [ (25, 70, '2S2M4W4E') ],
-"Cleansing Floods": [ (38, 80, '4W') ],
-"Death Falls Gently from Open Blossoms": [ (35, 73, '3A3P') ],
-"Dissolve the Bonds of Kinship": [ (30, 76, '2F2W3N') ],
-"Dream of the Untouched Land": [ (23, 65, '3M2W3E2P') ],
-"Entwined Power": [ (35, 77, '2W4P') ],
-"Fire and Flood": [ (38, 73, '3F'), (38, 83, '3W') ],
-"Flow like Water, Reach like Air": [ (36, 76, '2A2W') ],
-"Focus the Land's Anguish": [ (38, 80, '3S') ],
-"Forests of Living Obsidian": [ (30, 80, '2S3F3E') ],
-"Grant Hatred a Ravenous Form": [ (36, 80, '4M2F') ],
-"Indomitable Claim": [ (34, 72, '2S3E') ],
-"Infestation of Venomous Spiders": [ (30, 76, '2A2E3N') ],
-"Infinite Vitality": [ (40, 75, '4E') ],
-"Insatiable Hunger of the Swarm": [ (35, 80, '2A4N') ],
-"Instruments of Their Own Ruin": [ (32, 70, '4S2F2N') ],
-"Irresistible Call": [ (28, 76, '2S3A2P') ],
-"Manifest Incarnation": [ (35, 76, '3S3M') ],
-"Melt Earth into Quicksand": [ (28, 78, '2M4W2E') ],
-"Mists of Oblivion": [ (30, 79, '2M3A2W') ],
-"Paralyzing Fright": [ (35, 78, '2A3E') ],
-"Pent-Up Calamity": [ (30, 78, '2M3F') ],
-"Pillar of Living Flame": [ (38, 80, '4F') ],
-"Poisoned Land": [ (30, 76, '3E2P2N') ],
-"Powerstorm": [ (30, 76, '2S2F3A') ],
-"Pyroclastic Flow": [ (30, 79, '2F3A2E') ],
-'Savage Transformation': [ (38, 76, '2M3N') ],
-"Sea Monsters": [ (30, 80, '3W3N') ],
-"Settle into Hunting-Grounds": [ (35, 76, '2P3N') ],
-"Sleep and Never Waken": [ (28, 74, '3M2A2N') ],
-"Smothering Infestation": [ (36, 80, '2W2P') ],
-"Spill Bitterness into the Earth": [ (33, 76, '3F3W') ],
-"Storm-Swath": [ (28, 68, '2F3A2W') ],
-"Strangling Firevine": [ (35, 76, '2F3P') ],
-"Sweep into the Sea": [ (35, 80, '3S2W') ],
-"Talons of Lightning": [ (35, 76, '3F3A') ],
-"Terrifying Nightmares": [ (38, 78, '4M') ],
-"The Jungle Hungers": [ (33, 76, '2M3P') ],
-"The Land Thrashes in Furious Pain": [ (35, 71, '3M3E') ],
-"The Trees and Stones Speak of War": [ (30, 76, '2S2E2P') ],
-"The Wounded Wild Turns on Its Assailants": [ (30, 73, '2F3P2N') ],
-"Thickets Erupt with Every Touch of Breeze": [ (38, 80, '3P') ],
-"Tigers Hunting": [ (30, 76, '2S2M3N') ],
-"Transform to a Murderous Darkness": [ (30, 78, '3M2F2A') ],
-"Trees Radiate Celestial Brilliance": [ (28, 80, '3S2M2P') ],
-"Tsunami": [ (33, 72, '3W2E') ],
-"Twisted Flowers Murmur Ultimatums": [ (30, 76, '3M2A3P') ],
-"Unleash a Torrent of the Self's Own Essence": [ (33, 80, '2S3F') ],
-"Unlock the Gates of Deepest Power": [ (18, 72, '2S2M2F2A2W2E2P2N') ],
-"Unrelenting Growth": [ (33, 72, '3S3P') ],
-"Utter a Curse of Dread and Bone": [ (35, 76, '3M2N') ],
-"Vanish Softly Away, Forgotten by All": [ (35, 78, '3M3A') ],
-"Vengeance of the Dead": [ (38, 76, '3N') ],
-"Vengeance of the Dead exploratory": [ (40, 77, '3N') ],
-"Vigor of the Breaking Dawn": [ (36, 72, '3S2N') ],
-"Voice of Command": [ (35, 78, '3S2A') ],
-"Volcanic Eruption": [ (35, 72, '4F3E') ],
-"Walls of Rock and Thorn": [ (35, 72, '2E2P') ],
-"Weave Together the Fabric of Place": [ (42, 80, '4A') ],
-"Winds of Rust and Atrophy": [ (30, 80, '3A3W2N') ],
-"Wrap in Wings of Sunlight": [ (30, 76, '2S2A2N') ],
+"Accelerated Rot": ( (30, 78, '3S2W3P'), ),
+"Angry Bears": ( (35, 76, '2F3N'), ),
+"Bargains of Power and Protection": ( (30, 82, '3S2W2E'), ),
+"Blazing Renewal": ( (30, 80, '3F3E2P'), ),
+"Bloodwrack Plague": ( (35, 74, '2E4N'), ),
+"Cast Down into the Briny Deep": ( (25, 70, '2S2M4W4E'), ),
+"Cleansing Floods": ( (38, 80, '4W'), ),
+"Death Falls Gently from Open Blossoms": ( (35, 73, '3A3P'), ),
+"Dissolve the Bonds of Kinship": ( (30, 76, '2F2W3N'), ),
+"Dream of the Untouched Land": ( (23, 65, '3M2W3E2P'), ),
+"Entwined Power": ( (35, 77, '2W4P'), ),
+"Fire and Flood": ( (38, 73, '3F'), (38, 83, '3W'), ),
+"Flow like Water, Reach like Air": ( (36, 76, '2A2W'), ),
+"Focus the Land's Anguish": ( (38, 80, '3S'), ),
+"Forests of Living Obsidian": ( (30, 80, '2S3F3E'), ),
+"Grant Hatred a Ravenous Form": ( (36, 80, '4M2F'), ),
+"Indomitable Claim": ( (34, 72, '2S3E'), ),
+"Infestation of Venomous Spiders": ( (30, 76, '2A2E3N'), ),
+"Infinite Vitality": ( (40, 75, '4E'), ),
+"Insatiable Hunger of the Swarm": ( (35, 80, '2A4N'), ),
+"Instruments of Their Own Ruin": ( (32, 70, '4S2F2N'), ),
+"Irresistible Call": ( (28, 76, '2S3A2P'), ),
+"Manifest Incarnation": ( (35, 76, '3S3M'), ),
+"Melt Earth into Quicksand": ( (28, 78, '2M4W2E'), ),
+"Mists of Oblivion": ( (30, 79, '2M3A2W'), ),
+"Paralyzing Fright": ( (35, 78, '2A3E'), ),
+"Pent-Up Calamity": ( (30, 78, '2M3F'), ),
+"Pillar of Living Flame": ( (38, 80, '4F'), ),
+"Poisoned Land": ( (30, 76, '3E2P2N'), ),
+"Powerstorm": ( (30, 76, '2S2F3A'), ),
+"Pyroclastic Flow": ( (30, 79, '2F3A2E'), ),
+'Savage Transformation': ( (38, 76, '2M3N'), ),
+"Sea Monsters": ( (30, 80, '3W3N'), ),
+"Settle into Hunting-Grounds": ( (35, 76, '2P3N'), ),
+"Sleep and Never Waken": ( (28, 74, '3M2A2N'), ),
+"Smothering Infestation": ( (36, 80, '2W2P'), ),
+"Spill Bitterness into the Earth": ( (33, 76, '3F3W'), ),
+"Storm-Swath": ( (28, 68, '2F3A2W'), ),
+"Strangling Firevine": ( (35, 76, '2F3P'), ),
+"Sweep into the Sea": ( (35, 80, '3S2W'), ),
+"Talons of Lightning": ( (35, 76, '3F3A'), ),
+"Terrifying Nightmares": ( (38, 78, '4M'), ),
+"The Jungle Hungers": ( (33, 76, '2M3P'), ),
+"The Land Thrashes in Furious Pain": ( (35, 71, '3M3E'), ),
+"The Trees and Stones Speak of War": ( (30, 76, '2S2E2P'), ),
+"The Wounded Wild Turns on Its Assailants": ( (30, 73, '2F3P2N'), ),
+"Thickets Erupt with Every Touch of Breeze": ( (38, 80, '3P'), ),
+"Tigers Hunting": ( (30, 76, '2S2M3N'), ),
+"Transform to a Murderous Darkness": ( (30, 78, '3M2F2A'), ),
+"Trees Radiate Celestial Brilliance": ( (28, 80, '3S2M2P'), ),
+"Tsunami": ( (33, 72, '3W2E'), ),
+"Twisted Flowers Murmur Ultimatums": ( (30, 76, '3M2A3P'), ),
+"Unleash a Torrent of the Self's Own Essence": ( (33, 80, '2S3F'), ),
+"Unlock the Gates of Deepest Power": ( (18, 72, '2S2M2F2A2W2E2P2N'), ),
+"Unrelenting Growth": ( (33, 72, '3S3P'), ),
+"Utter a Curse of Dread and Bone": ( (35, 76, '3M2N'), ),
+"Vanish Softly Away, Forgotten by All": ( (35, 78, '3M3A'), ),
+"Vengeance of the Dead": ( (38, 76, '3N'), ),
+"Vengeance of the Dead exploratory": ( (40, 77, '3N'), ),
+"Vigor of the Breaking Dawn": ( (36, 72, '3S2N'), ),
+"Voice of Command": ( (35, 78, '3S2A'), ),
+"Volcanic Eruption": ( (35, 72, '4F3E'), ),
+"Walls of Rock and Thorn": ( (35, 72, '2E2P'), ),
+"Weave Together the Fabric of Place": ( (42, 80, '4A'), ),
+"Winds of Rust and Atrophy": ( (30, 80, '3A3W2N'), ),
+"Wrap in Wings of Sunlight": ( (30, 76, '2S2A2N'), ),
 
-"Bargain of Coursing Paths": [ (30, 80, '3A2W2E') ],
-"Bombard with Boulders and Stinging Seeds": [ (30, 75, '2A2E3P') ],
-"Exaltation of the Incandescent Sky": [ (25, 78, '3S3F4A2W') ],
-"Flocking Red-Talons": [ (30, 75, '2A2P3N') ],
-"Fragments of Yesteryear": [ (30, 68, '3S'), (30, 78, '3M') ],
-"Inspire the Release of Stolen Lands": [ (30, 70, '3S3W2N') ],
-"Plague Ships Sail to Distant Ports": [ (30, 68, '2F2W2N') ],
-"Ravaged Undergrowth Slithers Back to Life": [ (33, 73, '3W2P') ],
-"Rumbling Earthquakes": [ (33, 77, '4E') ],
-"Solidify Echoes of Majesty Past": [ (30, 75, '2S2M2E') ],
-"Transformative Sacrifice": [ (30, 75, '2M3F2P') ],
-"Unearth a Beast of Wrathful Stone": [ (30, 73, '2M3E3N') ],
+"Bargain of Coursing Paths": ( (30, 80, '3A2W2E'), ),
+"Bombard with Boulders and Stinging Seeds": ( (30, 75, '2A2E3P'), ),
+"Exaltation of the Incandescent Sky": ( (25, 78, '3S3F4A2W'), ),
+"Flocking Red-Talons": ( (30, 75, '2A2P3N'), ),
+"Fragments of Yesteryear": ( (30, 68, '3S'), (30, 78, '3M'), ),
+"Inspire the Release of Stolen Lands": ( (30, 70, '3S3W2N'), ),
+"Plague Ships Sail to Distant Ports": ( (30, 68, '2F2W2N'), ),
+"Ravaged Undergrowth Slithers Back to Life": ( (33, 73, '3W2P'), ),
+"Rumbling Earthquakes": ( (33, 77, '4E'), ),
+"Solidify Echoes of Majesty Past": ( (30, 75, '2S2M2E'), ),
+"Transformative Sacrifice": ( (30, 75, '2M3F2P'), ),
+"Unearth a Beast of Wrathful Stone": ( (30, 73, '2M3E3N'), ),
 })
 
 
