@@ -1,7 +1,7 @@
 import datetime
 import ipaddress
 import os
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from uuid import UUID
 
 from django.http import HttpRequest, HttpResponse
@@ -43,15 +43,15 @@ class PresenceSchema(ModelSchema):
 
 class GamePlayerSchema(ModelSchema):
     spirit: SpiritSchema
-    hand: list[CardSchema] = [] #noqa: RUF012
-    discard: list[CardSchema] = [] #noqa: RUF012
-    play: list[CardSchema] = [] #noqa: RUF012
-    selection: list[CardSchema] = [] #noqa: RUF012
-    days: list[CardSchema] = [] #noqa: RUF012
-    scenario: list[CardSchema] = [] #noqa: RUF012
-    healing: list[CardSchema] = [] #noqa: RUF012
-    impending: list[ImpendingSchema] = Field([], alias="gameplayerimpendingwithenergy_set")
-    presence: list[PresenceSchema] = Field([], alias="presence_set")
+    hand: Sequence[CardSchema] = []
+    discard: Sequence[CardSchema] = []
+    play: Sequence[CardSchema] = []
+    selection: Sequence[CardSchema] = []
+    days: Sequence[CardSchema] = []
+    scenario: Sequence[CardSchema] = []
+    healing: Sequence[CardSchema] = []
+    impending: Sequence[ImpendingSchema] = Field([], alias="gameplayerimpendingwithenergy_set")
+    presence: Sequence[PresenceSchema] = Field([], alias="presence_set")
     class Meta:
         model = GamePlayer
         fields = (
@@ -70,10 +70,10 @@ class GameSchema(ModelSchema):
         fields = ('id', 'name', 'discord_channel', 'scenario')
 
 class GameDetailSchema(ModelSchema):
-    players: list[GamePlayerSchema] = Field([], alias="gameplayer_set")
-    minor_deck: list[CardSchema] = [] #noqa: RUF012
-    major_deck: list[CardSchema] = [] #noqa: RUF012
-    discard_pile: list[CardSchema] = [] #noqa: RUF012
+    players: Sequence[GamePlayerSchema] = Field([], alias="gameplayer_set")
+    minor_deck: Sequence[CardSchema] = []
+    major_deck: Sequence[CardSchema] = []
+    discard_pile: Sequence[CardSchema] = []
     class Meta:
         model = Game
         # we've not exported the screenshots, because it's not obvious how we would do it.
