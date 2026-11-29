@@ -15,8 +15,8 @@ from frozendict import frozendict
 def chunk(str: str, n: int) -> Iterable[str]:
     return [str[i:i+n] for i in range(0, len(str), n)]
 
-def check_elements(elements: Mapping['Elements', int], desired: list[str] | str, equiv_elements: str | None = None) -> bool:
-    if isinstance(desired, list):
+def check_elements(elements: Mapping['Elements', int], desired: Iterable[str] | str, equiv_elements: str | None = None) -> bool:
+    if not isinstance(desired, str):
         # Doesn't pass equiv_elements,
         # but so far no spirit can have both equiv_elements and an OR threshold.
         return any(check_elements(elements, d) for d in desired)
