@@ -2,7 +2,7 @@ import functools
 import os
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, IntEnum
 from typing import Any, Protocol
@@ -15,8 +15,8 @@ from frozendict import frozendict
 def chunk(str: str, n: int) -> Iterable[str]:
     return [str[i:i+n] for i in range(0, len(str), n)]
 
-def check_elements(elements: dict['Elements', int], desired: list[str] | str, equiv_elements: str | None = None) -> bool:
-    if isinstance(desired, list):
+def check_elements(elements: Mapping['Elements', int], desired: Iterable[str] | str, equiv_elements: str | None = None) -> bool:
+    if not isinstance(desired, str):
         # Doesn't pass equiv_elements,
         # but so far no spirit can have both equiv_elements and an OR threshold.
         return any(check_elements(elements, d) for d in desired)
@@ -230,13 +230,13 @@ class Card(models.Model):
                 counter[Elements[e]] = 1
         return counter
 
-    def thresholds(self, elements: dict[Elements, int], equiv_elements: str | None = None) -> Iterable[Threshold]:
+    def thresholds(self, elements: Mapping[Elements, int], equiv_elements: str | None = None) -> Iterable[Threshold]:
         thresholds = []
         for t in card_thresholds.get(self.name, []):
             thresholds.append(Threshold(t[0], t[1], check_elements(elements, t[2], equiv_elements)))
         return thresholds
 
-    def healing_thresholds(self, num_healing_cards: int, healing_markers: dict[str, int]) -> Iterable[Threshold]:
+    def healing_thresholds(self, num_healing_cards: int, healing_markers: Mapping[str, int]) -> Iterable[Threshold]:
         total_elements = sum(healing_markers.values())
         if self.name.startswith('Waters'):
             y, elt = (80, 'animal') if self.name == 'Waters Taste of Ruin' else (74, 'water')
@@ -248,18 +248,18 @@ class Card(models.Model):
                 Threshold(2, y + 8, num_healing_cards == 0),
             ]
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocGame:
         attr: str
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocPlayer:
-        ids: list[int]
+        ids: tuple[int, ...]
         attr: str
 
-    @dataclass
+    @dataclass(frozen=True)
     class LocImpending:
-        ids: list[int]
+        ids: tuple[int, ...]
 
     type Location = LocGame | LocPlayer | LocImpending
 
@@ -277,11 +277,11 @@ class Card(models.Model):
         for loc in ('hand', 'discard', 'play', 'selection', 'days', 'scenario'):
             if (players := getattr(self, loc).filter(game=game).values_list('id', 'spirit__name', named=True)):
                 names = " and ".join(player.spirit__name for player in players)
-                locs.append((Card.LocPlayer([player.id for player in players], loc), f"{names}'s {loc}"))
+                locs.append((Card.LocPlayer(tuple(player.id for player in players), loc), f"{names}'s {loc}"))
 
         # Impending
         if (impends := self.gameplayerimpendingwithenergy_set.filter(gameplayer__game=game)):
-            locs.append((Card.LocImpending([impend.id for impend in impends]), 'impending'))
+            locs.append((Card.LocImpending(tuple(impend.id for impend in impends)), 'impending'))
 
         return locs
 
@@ -1515,7 +1515,7 @@ spirit_thresholds: frozendict[str, list[tuple[int, int, str | list[str]]]] = fro
             ],
 })
 
-card_thresholds = frozendict({
+card_thresholds: frozendict[str, list[tuple[int, int, str]]] = frozendict({
 # Unique
 "Blinding Glare": [ (40, 72, '5S') ],
 "Blooming of the Rocks and Trees": [ (40, 80, '3P') ],
