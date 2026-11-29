@@ -1,3 +1,4 @@
+import datetime
 import ipaddress
 import os
 
@@ -137,3 +138,18 @@ def gamelogs(request, game_id, after: int | None = None):
         return game.gamelog_set.all()
     else:
         return game.gamelog_set.filter(pk__gt=after)
+
+@api.get("/logage", response=int)
+def logage(request):
+    # We could filter by games with a channel_id,
+    # so that logs for games that aren't going to be relayed don't affect the log age.
+    # But it would be a more complex query for little gain,
+    # because including non-relayed games would only ever make us too cautious to restart.
+    # It would never make us restart unsafely.
+
+    # TODO: Could a gamelog with lower ID ever have a later creation date?
+    # if so, query by max date (probably need to add an index on that column) instead of id.
+    log = GameLog.objects.last()
+    if not log:
+        return 0
+    return (datetime.datetime.now(datetime.UTC) - log.date).seconds
