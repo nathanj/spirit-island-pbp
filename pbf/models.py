@@ -2,7 +2,7 @@ import functools
 import os
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, IntEnum
 from typing import Any, Protocol
@@ -15,7 +15,7 @@ from frozendict import frozendict
 def chunk(str: str, n: int) -> Iterable[str]:
     return [str[i:i+n] for i in range(0, len(str), n)]
 
-def check_elements(elements: dict['Elements', int], desired: list[str] | str, equiv_elements: str | None = None) -> bool:
+def check_elements(elements: Mapping['Elements', int], desired: list[str] | str, equiv_elements: str | None = None) -> bool:
     if isinstance(desired, list):
         # Doesn't pass equiv_elements,
         # but so far no spirit can have both equiv_elements and an OR threshold.
@@ -230,13 +230,13 @@ class Card(models.Model):
                 counter[Elements[e]] = 1
         return counter
 
-    def thresholds(self, elements: dict[Elements, int], equiv_elements: str | None = None) -> Iterable[Threshold]:
+    def thresholds(self, elements: Mapping[Elements, int], equiv_elements: str | None = None) -> Iterable[Threshold]:
         thresholds = []
         for t in card_thresholds.get(self.name, []):
             thresholds.append(Threshold(t[0], t[1], check_elements(elements, t[2], equiv_elements)))
         return thresholds
 
-    def healing_thresholds(self, num_healing_cards: int, healing_markers: dict[str, int]) -> Iterable[Threshold]:
+    def healing_thresholds(self, num_healing_cards: int, healing_markers: Mapping[str, int]) -> Iterable[Threshold]:
         total_elements = sum(healing_markers.values())
         if self.name.startswith('Waters'):
             y, elt = (80, 'animal') if self.name == 'Waters Taste of Ruin' else (74, 'water')

@@ -2,7 +2,7 @@ import itertools
 import json
 import os
 import random
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, overload
 from uuid import UUID
 
@@ -90,12 +90,12 @@ match os.getenv('IPC_METHOD'):
 @overload
 def add_log_msg(game: Game, *, text: str, player: GamePlayer | None = None, images: str | None = None, spoiler: bool = False) -> None: ...
 @overload
-def add_log_msg(game: Game, *, text: str, player: GamePlayer | None = None, cards: list[Card] | None = None, spoiler: bool = False) -> None: ...
+def add_log_msg(game: Game, *, text: str, player: GamePlayer | None = None, cards: Iterable[Card] | None = None, spoiler: bool = False) -> None: ...
 @overload
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, images: str | None = None) -> None: ...
 @overload
-def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: list[Card] | None = None) -> None: ...
-def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: list[Card] | None = None, images: str | None = None, spoiler: bool = False) -> None:
+def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None) -> None: ...
+def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None, images: str | None = None, spoiler: bool = False) -> None:
     if player:
         text = f'{player.circle_emoji} {player.spirit.name} {text}'
     if cards and images:
@@ -526,7 +526,7 @@ def make_initial_hand(gp: GamePlayer, remove_from_decks: bool = True) -> None:
         gp.hand.remove(*[Card.objects.get(name=name) for name in spirit_remove_cards[gp.full_name()]])
 
 def import_game(request: HttpRequest) -> HttpResponse:
-    def cards_with_name(cards: list[str | dict[str, str]]) -> Iterable[Card]:
+    def cards_with_name(cards: Sequence[str | Mapping[str, str]]) -> Iterable[Card]:
         # Cards can be specified as either:
         # - just their name as a string
         # - or a dict with key "name"
@@ -632,7 +632,7 @@ def import_game(request: HttpRequest) -> HttpResponse:
                 available_colours = {color for (color, _) in GamePlayer.COLORS}
         gp.save()
 
-        def presence_from_import_or_spec(import_presence: dict[str, Any], left: int, top: int, opacity: float, expected_energy: str = '', expected_elements: str = '') -> Presence:
+        def presence_from_import_or_spec(import_presence: Mapping[str, Any], left: int, top: int, opacity: float, expected_energy: str = '', expected_elements: str = '') -> Presence:
             # if imported_presence has left/top those fields are ignored
             # (the API doesn't export them and we don't support creating presence in arbitrary locations)
 
