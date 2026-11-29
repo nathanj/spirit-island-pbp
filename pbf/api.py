@@ -93,9 +93,9 @@ class InvalidIP(Exception):
 
 def get_ip(request):
     if 'HTTP_X_FORWARDED_FOR' in request.META:
-        return request.META["HTTP_X_FORWARDED_FOR"]
+        return ipaddress.ip_address(request.META["HTTP_X_FORWARDED_FOR"])
     else:
-        return request.META["REMOTE_ADDR"]
+        return ipaddress.ip_address(request.META["REMOTE_ADDR"])
 
 @api.exception_handler(InvalidIP)
 def on_invalid_ip(request, exc):
@@ -107,7 +107,7 @@ def ip_whitelist(request):
     ip_networks = [ipaddress.ip_network(allowed_ip.strip()) for allowed_ip in ALLOWED_IPS]
     ip = get_ip(request)
     for network in ip_networks:
-        if ipaddress.ip_address(ip) in network:
+        if ip in network:
             return ip
     raise InvalidIP
 
