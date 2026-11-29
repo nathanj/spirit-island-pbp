@@ -1,7 +1,10 @@
 import datetime
 import ipaddress
 import os
+from collections.abc import Iterable
+from uuid import UUID
 
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
 from ninja import Field, ModelSchema, NinjaAPI
 
@@ -91,18 +94,18 @@ class GameLogSchema(ModelSchema):
 class InvalidIP(Exception):
     pass
 
-def get_ip(request):
+def get_ip(request: HttpRequest) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     if 'HTTP_X_FORWARDED_FOR' in request.META:
         return ipaddress.ip_address(request.META["HTTP_X_FORWARDED_FOR"])
     else:
         return ipaddress.ip_address(request.META["REMOTE_ADDR"])
 
 @api.exception_handler(InvalidIP)
-def on_invalid_ip(request, exc):
+def on_invalid_ip(request: HttpRequest, exc: InvalidIP) -> HttpResponse:
     ip = get_ip(request)
     return api.create_response(request, {"detail": f"Unauthenticated source IP: {ip}"}, status=401)
 
-def ip_whitelist(request):
+def ip_whitelist(request: HttpRequest) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     ALLOWED_IPS = (os.getenv('ALLOWED_IPS') or '127.0.0.1,::1').split(',')
     ip_networks = [ipaddress.ip_network(allowed_ip.strip()) for allowed_ip in ALLOWED_IPS]
     ip = get_ip(request)
@@ -112,11 +115,11 @@ def ip_whitelist(request):
     raise InvalidIP
 
 @api.get("/ip", auth=ip_whitelist)
-def ip(request):
-    return f"Authenticated client, IP = {request.auth}"
+def ip(request: HttpRequest) -> str:
+    return f"Authenticated client, IP = {request.auth}" # type: ignore[attr-defined]
 
 @api.post("/game/{game_id}/link/{channel_id}", auth=ip_whitelist)
-def game_link(request, game_id, channel_id):
+def game_link(request: HttpRequest, game_id: UUID, channel_id: int) -> str:
     game = get_object_or_404(Game, pk=game_id)
     Game.objects.filter(discord_channel=channel_id).update(discord_channel='')
     game.discord_channel = channel_id
@@ -124,15 +127,15 @@ def game_link(request, game_id, channel_id):
     return "ok"
 
 @api.get("/game", response=list[GameSchema])
-def game_list(request):
+def game_list(request: HttpRequest) -> Iterable[Game]:
     return Game.objects.all()
 
 @api.get("/game/{game_id}", response=GameDetailSchema)
-def game(request, game_id):
+def game(request: HttpRequest, game_id: UUID) -> Game:
     return get_object_or_404(Game, pk=game_id)
 
 @api.get("/game/{game_id}/log", response=list[GameLogSchema])
-def gamelogs(request, game_id, after: int | None = None):
+def gamelogs(request: HttpRequest, game_id: UUID, after: int | None = None) -> Iterable[GameLog]:
     game = get_object_or_404(Game, pk=game_id)
     if after is None:
         return game.gamelog_set.all()
@@ -140,7 +143,7 @@ def gamelogs(request, game_id, after: int | None = None):
         return game.gamelog_set.filter(pk__gt=after)
 
 @api.get("/logage", response=int)
-def logage(request):
+def logage(request: HttpRequest) -> int:
     # We could filter by games with a channel_id,
     # so that logs for games that aren't going to be relayed don't affect the log age.
     # But it would be a more complex query for little gain,
