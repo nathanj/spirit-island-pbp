@@ -1033,7 +1033,7 @@ def choose_card(request: HttpRequest, player_id: int, card_id: int) -> HttpRespo
     else:
         add_log_msg(player.game, player=player, text=f'gains {card.name}')
 
-    return with_log_trigger(render(request, 'player.html', {'player': player}))
+    return with_log_trigger(render(request, 'player.html', {'player': player, 'spoiler_power_gain': spoiler}))
 
 def undo_gain_card(request: HttpRequest, player_id: int) -> HttpResponse:
     player = get_object_or_404(GamePlayer, pk=player_id)
