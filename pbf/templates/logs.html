@@ -1,3 +1,4 @@
+{% load log_icons %}
 <div class="content"
      id="logs"
      hx-get="{% url 'game_logs' game.id %}"
@@ -8,7 +9,7 @@
   <ul style="font-size: 1.0rem">
     {% for log in logs %}
     <li class="p-0 m-0">
-      {{ log.text }}
+      {{ log.text|color_icons }}
       {% if log.spoiler_text %}<details><summary>Card names hidden</summary>{{log.spoiler_text}}</details>{% endif %}
     </li>
     {% endfor %}
