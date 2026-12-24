@@ -90,6 +90,11 @@ img.card-thresh {
 	}
 }
 
+#logs img {
+	height: 1.2em;
+	vertical-align: middle;
+}
+
 #logs svg {
 	vertical-align: -0.25em;
 }

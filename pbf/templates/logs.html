@@ -1,3 +1,4 @@
+{% load static %}
 <div class="content"
      id="logs"
      hx-get="{% url 'game_logs' game.id %}"
@@ -9,6 +10,7 @@
     {% for log in logs %}
     <li class="p-0 m-0">
       {% if log.spirit %}<svg width="0.9em" height="0.9em" viewBox="0 0 10 10" aria-label="{{ log.color }}"><circle cx="5" cy="5" r="5" fill="{{ log.circle_color }}"/></svg>
+      {% if log.spirit_icon %}<img src="{% static log.spirit_icon %}" alt="">{% endif %}
       {{ log.spirit.name }}{% endif %}
       {{ log.text }}
       {% if log.spoiler_text %}<details><summary>Card names hidden</summary>{{log.spoiler_text}}</details>{% endif %}

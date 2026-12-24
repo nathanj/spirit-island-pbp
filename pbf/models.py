@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from enum import Enum, IntEnum
 from typing import Any, Protocol
 
+from django.contrib.staticfiles import finders
 from django.core import checks
 from django.db import models
 from frozendict import frozendict
@@ -1654,3 +1655,10 @@ class GameLog(models.Model):
         if not self.spirit:
             return self.text
         return f'{colors_to_emoji_map[self.color]} {self.spirit.name} {self.text}'
+
+    @property
+    def spirit_icon(self) -> str:
+        if not self.spirit:
+            return ''
+        path = f'pbf/spirit-icon-{self.spirit.name}.png'
+        return path if finders.find(path) else ''
