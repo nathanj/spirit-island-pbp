@@ -122,6 +122,8 @@ def send_log(log: GameLog) -> None:
         return
     j: dict[str, str | bool] = {
         'text': f"{log.full_text} ||{log.spoiler_text}||" if log.spoiler_text else log.full_text}
+    if log.aspect:
+        j['aspect'] = log.aspect
     if log.images:
         j['images'] = log.images
     if log.spoiler_text:

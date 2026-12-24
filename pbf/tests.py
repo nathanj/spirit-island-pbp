@@ -2451,3 +2451,13 @@ class TestSocket(TestCase):
         self.assertEqual(j['text'], 'look at this card: ||Irresistible Call||')
         self.assertTrue(j['spoiler'])
         self.assertIn(card.url(), j['images'])
+
+    def test_aspect(self):
+        import json
+
+        game = Game.objects.create(discord_channel='test_channel')
+        player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='Lightning'), color='green', aspect='Immense')
+        self.add_log_msg(game, player=player, text='strikes')
+        data, _addr = self.socket.recvfrom(1024)
+        j = json.loads(data.decode())
+        self.assertEqual(j['aspect'], 'Immense')

@@ -71,6 +71,32 @@ spirit_disambig = frozendict({
 
 resolved_spirit_emoji: frozendict[str, discord.Emoji] = frozendict()
 resolved_energy_emoji: frozendict[int, discord.Emoji] = frozendict()
+resolved_aspect_emoji: frozendict[str, str | discord.Emoji] = frozendict()
+unicode_aspect_emoji = frozendict({
+    'Enticing': '🧲', 'Violence': '⚔️', 'Transforming': '🏳️‍⚧️', 'Pandemonium': '🐼',
+    'Sparking': '✨', 'Travel': '🚕', 'Reach': '🫳', 'Encircle': '⭕',
+    'Unconstrained': '🔓', 'Intensify': '‼️', 'Mentor': '🧑‍🏫', 'Tactician': '🗺️',
+    'Might': '💪', 'Resilience': '🛡️',
+})
+custom_aspect_emoji_names = frozendict({
+    'DestroyedPresence': 'Regrowth',
+    'TokenWilds': 'Tangles',
+    'TokenBadlands': 'Spreading Hostility',
+    'EAir': 'Wind',
+    'Major': 'Immense',
+    'IncarnaLair': 'Lair',
+    'TokenDeeps1': 'Deeps',
+    'ESun': 'Sunshine',
+    'Defend': 'Haven',
+    'IncarnaLocus': 'Locus',
+    'TokenStrife': 'Madness',
+    'TokenFear': 'Foreboding',
+    'MemeSpiritBlobby': 'Amorphous',
+    'EFire': 'Dark Fire',
+    'Isolate': 'Stranded',
+    'IncarnaWarrior': 'Warrior',
+    'TokenVitality': 'Nourishing',
+})
 
 load_dotenv()
 
@@ -763,7 +789,7 @@ async def mod_hosts(interaction: discord.Interaction, member: discord.Member, ve
     await interaction.response.send_message(f"{interaction.user.mention} {verb}{suffix} {member.mention} {direction} {role.name}")
 
 def load_emojis(emojis: Iterable[discord.Emoji]) -> None:
-    global resolved_energy_emoji, resolved_spirit_emoji
+    global resolved_energy_emoji, resolved_spirit_emoji, resolved_aspect_emoji
     by_name = {e.name: e for e in emojis}
 
     resolving_energy_emoji = {}
@@ -788,7 +814,15 @@ def load_emojis(emojis: Iterable[discord.Emoji]) -> None:
             LOG.warning(f'missing emoji for {spirit}')
     resolved_spirit_emoji = frozendict(resolving_spirit_emoji)
 
-def adjust_msg(msg: str) -> str:
+    resolving_aspect_emoji: dict[str, str | discord.Emoji] = dict(unicode_aspect_emoji)
+    for emoji_name, aspect_name in custom_aspect_emoji_names.items():
+        if aspect_emoji := by_name.get(emoji_name):
+            resolving_aspect_emoji[aspect_name] = aspect_emoji
+        else:
+            LOG.warning(f'missing emoji for {aspect_name}')
+    resolved_aspect_emoji = frozendict(resolving_aspect_emoji)
+
+def adjust_msg(msg: str, aspect: str = '') -> str:
     if len(words := msg.split()) > 1:
         spirit_name = words[1]
         # we check that the first word is a heart because of potential message like:
@@ -798,6 +832,8 @@ def adjust_msg(msg: str) -> str:
         if heart and (spirit_emoji := resolved_spirit_emoji.get(spirit_name)):
             # replace only one occurrence (consider Earth playing Rumbling Earthquakes)
             msg = msg.replace(spirit_name, str(spirit_emoji), 1)
+        if heart and (aspect_emoji := resolved_aspect_emoji.get(aspect)):
+            msg = msg.replace(words[0], f'{words[0]} {aspect_emoji}', 1)
     try:
         # For now, don't want to replace the "started with N energy and now has M energy" messages,
         # because the message may be excessively long if the spirit has a lot.
@@ -826,6 +862,7 @@ class GameLogEntry(TypedDict):
     text: str
     images: str
     spoiler: bool
+    aspect: str
 
 async def relay_game(channel_id: int, log: Iterable[GameLogEntry]) -> None:
     channel = client.get_channel(channel_id)
@@ -839,7 +876,7 @@ async def relay_game(channel_id: int, log: Iterable[GameLogEntry]) -> None:
 
     combined_text: list[str] = []
     for entry in log:
-        msg = adjust_msg(entry['text'])
+        msg = adjust_msg(entry['text'], entry.get('aspect', ''))
         if len(msg) > maxlen:
             too_long = "... (message too long for Discord)"
             msg = msg[:maxlen - len(too_long)] + too_long
