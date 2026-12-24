@@ -1642,3 +1642,15 @@ class GameLog(models.Model):
     text = models.CharField(max_length=255, blank=False)
     spoiler_text = models.CharField(max_length=255, blank=True)
     images = models.CharField(max_length=1024, blank=True, null=True)
+    color = models.CharField(max_length=255, blank=True)
+    spirit = models.ForeignKey(Spirit, blank=True, null=True, on_delete=models.SET_NULL)
+
+    @property
+    def circle_color(self) -> str:
+        return colors_to_circle_color_map.get(self.color, '')
+
+    @property
+    def full_text(self) -> str:
+        if not self.spirit:
+            return self.text
+        return f'{colors_to_emoji_map[self.color]} {self.spirit.name} {self.text}'

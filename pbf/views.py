@@ -96,8 +96,8 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
 @overload
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None) -> None: ...
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None, images: str | None = None, spoiler: bool = False) -> None:
-    if player:
-        text = f'{player.circle_emoji} {player.spirit.name} {text}'
+    color = player.color if player else ''
+    spirit = player.spirit if player else None
     if cards and images:
         raise TypeError("specified both cards and images, but cards would overwrite images")
     card_names = ', '.join(card.name for card in cards) if cards else ''
@@ -109,17 +109,18 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
         # We only need to spoiler certain information.
         # For the things we're spoilering (gain power, take power),
         # that's just the card names (it's okay not to spoiler who gains the card).
-        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images)
+        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images, color=color, spirit=spirit)
     else:
         if cards:
             text += ': ' + card_names
-        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images)
+        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images, color=color, spirit=spirit)
     send_log(log)
 
 def send_log(log: GameLog) -> None:
     if not (channel := log.game.discord_channel):
         return
-    j: dict[str, str | bool] = {'text': f"{log.text} ||{log.spoiler_text}||" if log.spoiler_text else log.text}
+    j: dict[str, str | bool] = {
+        'text': f"{log.full_text} ||{log.spoiler_text}||" if log.spoiler_text else log.full_text}
     if log.images:
         j['images'] = log.images
     if log.spoiler_text:
@@ -747,7 +748,7 @@ def view_game(request: HttpRequest, game_id: UUID, spirit_spec: str | None = Non
         return redirect(reverse('view_game', args=[game.id, spirit_spec] if spirit_spec else [game.id]))
 
     tab_id = try_match_spirit(game, spirit_spec) or game.gameplayer_set.values_list('id', flat=True).first()
-    logs = reversed(game.gamelog_set.order_by('-date').all()[:30])
+    logs = reversed(game.gamelog_set.select_related('spirit').order_by('-date')[:30])
     return render(request, 'game.html', { 'game': game, 'logs': logs, 'tab_id': tab_id, 'spirit_spec': spirit_spec })
 
 def try_match_spirit(game: Game, spirit_spec: str | None) -> int | None:
@@ -1604,6 +1605,6 @@ def tab(request: HttpRequest, game_id: UUID, player_id: int) -> HttpResponse:
 
 def game_logs(request: HttpRequest, game_id: UUID) -> HttpResponse:
     game = get_object_or_404(Game, pk=game_id)
-    logs = reversed(game.gamelog_set.order_by('-date').all()[:30])
+    logs = reversed(game.gamelog_set.select_related('spirit').order_by('-date')[:30])
     return render(request, 'logs.html', {'game': game, 'logs': logs})
 

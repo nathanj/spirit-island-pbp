@@ -8,6 +8,8 @@
   <ul style="font-size: 1.0rem">
     {% for log in logs %}
     <li class="p-0 m-0">
+      {% if log.spirit %}<svg width="0.9em" height="0.9em" viewBox="0 0 10 10" aria-label="{{ log.color }}"><circle cx="5" cy="5" r="5" fill="{{ log.circle_color }}"/></svg>
+      {{ log.spirit.name }}{% endif %}
       {{ log.text }}
       {% if log.spoiler_text %}<details><summary>Card names hidden</summary>{{log.spoiler_text}}</details>{% endif %}
     </li>

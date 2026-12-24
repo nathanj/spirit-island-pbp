@@ -89,3 +89,7 @@ img.card-thresh {
 		transform: translateY(-30%) translateX(-30%) scale(0.4);
 	}
 }
+
+#logs svg {
+	vertical-align: -0.25em;
+}
