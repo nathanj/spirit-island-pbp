@@ -98,6 +98,7 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
 def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, player: GamePlayer | None = None, cards: Iterable[Card] | None = None, images: str | None = None, spoiler: bool = False) -> None:
     color = player.color if player else ''
     spirit = player.spirit if player else None
+    aspect = (player.aspect or '') if player else ''
     if cards and images:
         raise TypeError("specified both cards and images, but cards would overwrite images")
     card_names = ', '.join(card.name for card in cards) if cards else ''
@@ -109,11 +110,11 @@ def add_log_msg(game: Game, *, text: str, spoiler_text: str | None = None, playe
         # We only need to spoiler certain information.
         # For the things we're spoilering (gain power, take power),
         # that's just the card names (it's okay not to spoiler who gains the card).
-        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images, color=color, spirit=spirit)
+        log = game.gamelog_set.create(text=f"{text}:", spoiler_text=card_names, images=images, color=color, spirit=spirit, aspect=aspect)
     else:
         if cards:
             text += ': ' + card_names
-        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images, color=color, spirit=spirit)
+        log = game.gamelog_set.create(text=text, spoiler_text=spoiler_text or '', images=images, color=color, spirit=spirit, aspect=aspect)
     send_log(log)
 
 def send_log(log: GameLog) -> None:

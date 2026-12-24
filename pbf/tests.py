@@ -2291,6 +2291,12 @@ class TestLog(TestCase):
         self.add_log_msg(game, player=player, text='drives the invaders from its forbidden grounds')
         self.assertEqual('💚 Keeper drives the invaders from its forbidden grounds', game.gamelog_set.last().full_text)
 
+    def test_aspect(self):
+        game = Game.objects.create()
+        player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='Lightning'), color='green', aspect='Immense')
+        self.add_log_msg(game, player=player, text='strikes')
+        self.assertEqual('Immense', game.gamelog_set.last().aspect)
+
     def test_image(self):
         game = Game.objects.create()
         self.add_log_msg(game, text='hello world', images='asdf.jpg')

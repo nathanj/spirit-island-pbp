@@ -1645,6 +1645,7 @@ class GameLog(models.Model):
     images = models.CharField(max_length=1024, blank=True, null=True)
     color = models.CharField(max_length=255, blank=True)
     spirit = models.ForeignKey(Spirit, blank=True, null=True, on_delete=models.SET_NULL)
+    aspect = models.CharField(max_length=255, blank=True)
 
     @property
     def circle_color(self) -> str:
@@ -1662,3 +1663,8 @@ class GameLog(models.Model):
             return ''
         path = f'pbf/spirit-icon-{self.spirit.name}.png'
         return path if finders.find(path) else ''
+
+    @property
+    def aspect_icon(self) -> str:
+        path = f'pbf/aspect-icon-{self.aspect.replace(" ", "_").lower()}.png'
+        return path if self.aspect and finders.find(path) else ''
