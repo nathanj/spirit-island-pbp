@@ -830,7 +830,7 @@ class GamePlayer(models.Model):
         # to save a database query if called on any other spirit.
         # But in this case the contract is that the template will check the spirit,
         # so this method will not check, as it'd be redundant.
-        impends = self.gameplayerimpendingwithenergy_set.all().prefetch_related('card')
+        impends = self.gameplayerimpendingwithenergy_set.all().select_related('card')
         # Just need the side-effect of modifying the cards.
         # still need to return the list of Impending object (not Card).
         _ = self.cards_with_thresholds(imp.card for imp in impends)

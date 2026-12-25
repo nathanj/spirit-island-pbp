@@ -1405,7 +1405,7 @@ def ready(request: HttpRequest, player_id: int) -> HttpResponse:
     return with_log_trigger(render(request, 'player.html', {'player': player}))
 
 def add_impending_log_msgs(player: GamePlayer) -> None:
-    for impended_card_with_energy in player.gameplayerimpendingwithenergy_set.all().prefetch_related('card'):
+    for impended_card_with_energy in player.gameplayerimpendingwithenergy_set.all().select_related('card'):
         card = impended_card_with_energy.card
         if impended_card_with_energy.this_turn:
             add_log_msg(player.game, player=player, text=f'impends {card.name}')
