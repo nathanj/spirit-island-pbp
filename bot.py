@@ -767,6 +767,8 @@ def load_emojis(emojis: Iterable[discord.Emoji]) -> None:
     for i in (1, 2, 3):
         if energy_emoji := by_name.get(f'Energy{i}'):
             resolved_energy_emoji[i] = energy_emoji
+        else:
+            LOG.warning(f'missing emoji for {i} energy')
     for spirit in spirit_names:
         # wrap inner pattern in () so that something like A|B doesn't result in ^SpiritA|B (can match just B)
         # but also compile the inner pattern separately so that invalid syntax like )( doesn't suddenly become valid when wrapped
