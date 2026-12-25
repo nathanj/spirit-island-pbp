@@ -100,10 +100,13 @@ custom_aspect_emoji_names = frozendict({
 
 load_dotenv()
 
-if '--fake-discord' in sys.argv:
+fake_discord = '--fake-discord' in sys.argv
+
+if fake_discord:
     class Client:
         class User:
             def __init__(self) -> None:
+                self.id = 0
                 self.name = 'fake discord bot'
 
         class Guild:
@@ -866,7 +869,10 @@ class GameLogEntry(TypedDict):
 
 async def relay_game(channel_id: int, log: Iterable[GameLogEntry]) -> None:
     channel = client.get_channel(channel_id)
-    if not isinstance(channel, discord.abc.Messageable):
+    if fake_discord:
+        if not isinstance(channel, Client.Channel):
+            raise TypeError(f"Didn't get a channel {channel}")
+    elif not isinstance(channel, discord.abc.Messageable):
         LOG.warning(f"channel {channel_id} is {type(channel).__name__}, not sendable")
         return
 
