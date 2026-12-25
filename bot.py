@@ -70,7 +70,7 @@ spirit_disambig = frozendict({
 })
 
 resolved_spirit_emoji: dict[str, discord.Emoji] = {}
-energy_to_discord_map: dict[str, str] = {}
+resolved_energy_emoji: dict[int, discord.Emoji] = {}
 
 load_dotenv()
 
@@ -763,9 +763,10 @@ async def mod_hosts(interaction: discord.Interaction, member: discord.Member, ve
     await interaction.response.send_message(f"{interaction.user.mention} {verb}{suffix} {member.mention} {direction} {role.name}")
 
 def load_emojis(emojis: Iterable[discord.Emoji]) -> None:
-    for e in emojis:
-        if e.name in ('Energy1', 'Energy2', 'Energy3'):
-            energy_to_discord_map[e.name] = str(e)
+    by_name = {e.name: e for e in emojis}
+    for i in (1, 2, 3):
+        if energy_emoji := by_name.get(f'Energy{i}'):
+            resolved_energy_emoji[i] = energy_emoji
     for spirit in spirit_names:
         # wrap inner pattern in () so that something like A|B doesn't result in ^SpiritA|B (can match just B)
         # but also compile the inner pattern separately so that invalid syntax like )( doesn't suddenly become valid when wrapped
@@ -798,13 +799,13 @@ def adjust_msg(msg: str) -> str:
             new_msg = ''
             value = int(match[1])
             while value >= 3:
-                new_msg += energy_to_discord_map['Energy3']
+                new_msg += str(resolved_energy_emoji[3])
                 value -= 3
             while value >= 2:
-                new_msg += energy_to_discord_map['Energy2']
+                new_msg += str(resolved_energy_emoji[2])
                 value -= 2
             while value >= 1:
-                new_msg += energy_to_discord_map['Energy1']
+                new_msg += str(resolved_energy_emoji[1])
                 value -= 1
             if len(new_msg) > 0:
                 msg = re.sub(r'''(\d+) energy''', new_msg, msg)
