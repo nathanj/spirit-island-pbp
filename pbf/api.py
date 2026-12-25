@@ -82,7 +82,8 @@ class GameDetailSchema(ModelSchema):
 class GameLogSchema(ModelSchema):
     class Meta:
         model = GameLog
-        fields = ('id', 'date')
+        fields = ('id', 'date', 'color', 'aspect')
+    spirit: str | None = Field(None, alias="spirit.name")
     # declared here instead of fields so that long values don't fail validation:
     # taking them from fields means the model's max lengths are used,
     # however sqlite database does not constrain stored values to the max length,

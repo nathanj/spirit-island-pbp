@@ -1027,7 +1027,7 @@ class TestForget(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(player.play.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(game.discard_pile.values_list('name', flat=True)))
-        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().text)
+        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().full_text)
 
     def test_forget_from_hand(self):
         game = Game.objects.create()
@@ -1042,7 +1042,7 @@ class TestForget(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(player.hand.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(game.discard_pile.values_list('name', flat=True)))
-        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().text)
+        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().full_text)
 
     def test_forget_from_discard(self):
         game = Game.objects.create()
@@ -1057,7 +1057,7 @@ class TestForget(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(player.discard.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(game.discard_pile.values_list('name', flat=True)))
-        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().text)
+        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().full_text)
 
     def test_forget_from_impending(self):
         client = Client()
@@ -1075,7 +1075,7 @@ class TestForget(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(player.impending_with_energy.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(game.discard_pile.values_list('name', flat=True)))
-        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().text)
+        self.assertIn('forgets Call to Isolation', game.gamelog_set.last().full_text)
 
     def test_forget_nonexistent(self):
         client = Client()
@@ -1583,7 +1583,7 @@ class TestDaysThatNeverWere(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(player.selection.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(player.days.values_list('name', flat=True)))
-        self.assertIn('sends Call to Isolation to the Days That Never Were', game.gamelog_set.last().text)
+        self.assertIn('sends Call to Isolation to the Days That Never Were', game.gamelog_set.last().full_text)
 
     def test_send_from_discard(self):
         game = Game.objects.create()
@@ -1598,7 +1598,7 @@ class TestDaysThatNeverWere(TestCase):
 
         self.assertEqual(['Call to Ferocity'], list(game.discard_pile.values_list('name', flat=True)))
         self.assertEqual(['Call to Isolation'], list(player.days.values_list('name', flat=True)))
-        self.assertIn('sends Call to Isolation to the Days That Never Were', game.gamelog_set.last().text)
+        self.assertIn('sends Call to Isolation to the Days That Never Were', game.gamelog_set.last().full_text)
 
     def test_send_nonexistent(self):
         game = Game.objects.create()
@@ -2283,31 +2283,37 @@ class TestLog(TestCase):
     def test_just_message(self):
         game = Game.objects.create()
         self.add_log_msg(game, text='hello world')
-        self.assertEqual(game.gamelog_set.last().text, 'hello world')
+        self.assertEqual(game.gamelog_set.last().full_text, 'hello world')
 
     def test_player(self):
         game = Game.objects.create()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='Keeper'), color='green')
         self.add_log_msg(game, player=player, text='drives the invaders from its forbidden grounds')
-        self.assertEqual('💚 Keeper drives the invaders from its forbidden grounds', game.gamelog_set.last().text)
+        self.assertEqual('💚 Keeper drives the invaders from its forbidden grounds', game.gamelog_set.last().full_text)
+
+    def test_aspect(self):
+        game = Game.objects.create()
+        player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='Lightning'), color='green', aspect='Immense')
+        self.add_log_msg(game, player=player, text='strikes')
+        self.assertEqual('Immense', game.gamelog_set.last().aspect)
 
     def test_image(self):
         game = Game.objects.create()
         self.add_log_msg(game, text='hello world', images='asdf.jpg')
-        self.assertEqual(game.gamelog_set.last().text, 'hello world')
+        self.assertEqual(game.gamelog_set.last().full_text, 'hello world')
         self.assertEqual(game.gamelog_set.last().images, 'asdf.jpg')
 
     def test_cards(self):
         game = Game.objects.create()
         self.add_log_msg(game, text='look, cards', cards=[Card.objects.get(name="Gift of Living Energy"), Card.objects.get(name="Gift of Power")])
-        self.assertEqual(game.gamelog_set.last().text, 'look, cards: Gift of Living Energy, Gift of Power')
+        self.assertEqual(game.gamelog_set.last().full_text, 'look, cards: Gift of Living Energy, Gift of Power')
         self.assertEqual(game.gamelog_set.last().spoiler_text, '')
         self.assertEqual(game.gamelog_set.last().images, './pbf/static/pbf/gift_of_living_energy.jpg,./pbf/static/pbf/gift_of_power.jpg')
 
     def test_cards_spoiler(self):
         game = Game.objects.create()
         self.add_log_msg(game, text='look, cards', cards=[Card.objects.get(name="Gift of Living Energy"), Card.objects.get(name="Gift of Power")], spoiler=True)
-        self.assertEqual(game.gamelog_set.last().text, 'look, cards:')
+        self.assertEqual(game.gamelog_set.last().full_text, 'look, cards:')
         self.assertEqual(game.gamelog_set.last().spoiler_text, 'Gift of Living Energy, Gift of Power')
         self.assertEqual(game.gamelog_set.last().images, './pbf/static/pbf/gift_of_living_energy.jpg,./pbf/static/pbf/gift_of_power.jpg')
 
@@ -2317,8 +2323,8 @@ class TestLog(TestCase):
         game = Game.objects.last()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='River'), color='red')
         client.get(f"/game/{player.id}/gain/minor/4")
-        self.assertIn('River gains a minor power. Choices: ', game.gamelog_set.last().text)
-        self.assertIn(player.selection.first().name, game.gamelog_set.last().text)
+        self.assertIn('River gains a minor power. Choices: ', game.gamelog_set.last().full_text)
+        self.assertIn(player.selection.first().name, game.gamelog_set.last().full_text)
         self.assertIn(player.selection.first().url(), game.gamelog_set.last().images)
         self.assertEqual('', game.gamelog_set.last().spoiler_text)
 
@@ -2328,8 +2334,8 @@ class TestLog(TestCase):
         game = Game.objects.last()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='River'), color='red')
         client.get(f"/game/{player.id}/gain/minor/4?spoiler_power_gain=on")
-        self.assertIn('River gains a minor power. Choices:', game.gamelog_set.last().text)
-        self.assertNotIn(player.selection.first().name, game.gamelog_set.last().text)
+        self.assertIn('River gains a minor power. Choices:', game.gamelog_set.last().full_text)
+        self.assertNotIn(player.selection.first().name, game.gamelog_set.last().full_text)
         self.assertIn(player.selection.first().url(), game.gamelog_set.last().images)
         self.assertIn(player.selection.first().name, game.gamelog_set.last().spoiler_text)
 
@@ -2341,7 +2347,7 @@ class TestLog(TestCase):
         card = Card.objects.get(name='Teeming Rivers')
         player.selection.set([card])
         client.get(f"/game/{player.id}/choose/{card.id}")
-        self.assertIn('River gains Teeming Rivers', game.gamelog_set.last().text)
+        self.assertIn('River gains Teeming Rivers', game.gamelog_set.last().full_text)
         self.assertEqual('', game.gamelog_set.last().spoiler_text)
 
     def test_choose_power_spoiler(self):
@@ -2352,8 +2358,8 @@ class TestLog(TestCase):
         card = Card.objects.get(name='Teeming Rivers')
         player.selection.set([card])
         client.get(f"/game/{player.id}/choose/{card.id}?spoiler_power_gain=on")
-        self.assertIn('River gains', game.gamelog_set.last().text)
-        self.assertNotIn('Teeming Rivers', game.gamelog_set.last().text)
+        self.assertIn('River gains', game.gamelog_set.last().full_text)
+        self.assertNotIn('Teeming Rivers', game.gamelog_set.last().full_text)
         self.assertEqual('Teeming Rivers', game.gamelog_set.last().spoiler_text)
 
     def test_take_power(self):
@@ -2362,8 +2368,8 @@ class TestLog(TestCase):
         game = Game.objects.last()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='River'), color='red')
         client.get(f"/game/{player.id}/take/minor/1")
-        self.assertIn('River takes a minor power:', game.gamelog_set.last().text)
-        self.assertIn(player.hand.first().name, game.gamelog_set.last().text)
+        self.assertIn('River takes a minor power:', game.gamelog_set.last().full_text)
+        self.assertIn(player.hand.first().name, game.gamelog_set.last().full_text)
         self.assertIn(player.hand.first().url(), game.gamelog_set.last().images)
         self.assertEqual('', game.gamelog_set.last().spoiler_text)
 
@@ -2373,8 +2379,8 @@ class TestLog(TestCase):
         game = Game.objects.last()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='River'), color='red')
         client.get(f"/game/{player.id}/take_play/minor/1")
-        self.assertIn('River takes and plays a minor power:', game.gamelog_set.last().text)
-        self.assertIn(player.play.first().name, game.gamelog_set.last().text)
+        self.assertIn('River takes and plays a minor power:', game.gamelog_set.last().full_text)
+        self.assertIn(player.play.first().name, game.gamelog_set.last().full_text)
         self.assertIn(player.play.first().url(), game.gamelog_set.last().images)
         self.assertEqual('', game.gamelog_set.last().spoiler_text)
 
@@ -2384,8 +2390,8 @@ class TestLog(TestCase):
         game = Game.objects.last()
         player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='River'), color='red')
         client.get(f"/game/{player.id}/take/minor/1?spoiler_power_gain=on")
-        self.assertIn('River takes a minor power:', game.gamelog_set.last().text)
-        self.assertNotIn(player.hand.first().name, game.gamelog_set.last().text)
+        self.assertIn('River takes a minor power:', game.gamelog_set.last().full_text)
+        self.assertNotIn(player.hand.first().name, game.gamelog_set.last().full_text)
         self.assertIn(player.hand.first().url(), game.gamelog_set.last().images)
         self.assertIn(player.hand.first().name, game.gamelog_set.last().spoiler_text)
 
@@ -2445,3 +2451,13 @@ class TestSocket(TestCase):
         self.assertEqual(j['text'], 'look at this card: ||Irresistible Call||')
         self.assertTrue(j['spoiler'])
         self.assertIn(card.url(), j['images'])
+
+    def test_aspect(self):
+        import json
+
+        game = Game.objects.create(discord_channel='test_channel')
+        player = game.gameplayer_set.create(spirit=Spirit.objects.get(name='Lightning'), color='green', aspect='Immense')
+        self.add_log_msg(game, player=player, text='strikes')
+        data, _addr = self.socket.recvfrom(1024)
+        j = json.loads(data.decode())
+        self.assertEqual(j['aspect'], 'Immense')
