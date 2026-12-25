@@ -69,8 +69,8 @@ spirit_disambig = frozendict({
     'Stone': 'Stones?(Unyielding|.*Defiance)', # just "Stone" is ambiguous (Rising Heat of Stone and Sand)
 })
 
-resolved_spirit_emoji: dict[str, discord.Emoji] = {}
-resolved_energy_emoji: dict[int, discord.Emoji] = {}
+resolved_spirit_emoji: frozendict[str, discord.Emoji] = frozendict()
+resolved_energy_emoji: frozendict[int, discord.Emoji] = frozendict()
 
 load_dotenv()
 
@@ -763,23 +763,30 @@ async def mod_hosts(interaction: discord.Interaction, member: discord.Member, ve
     await interaction.response.send_message(f"{interaction.user.mention} {verb}{suffix} {member.mention} {direction} {role.name}")
 
 def load_emojis(emojis: Iterable[discord.Emoji]) -> None:
+    global resolved_energy_emoji, resolved_spirit_emoji
     by_name = {e.name: e for e in emojis}
+
+    resolving_energy_emoji = {}
     for i in (1, 2, 3):
         if energy_emoji := by_name.get(f'Energy{i}'):
-            resolved_energy_emoji[i] = energy_emoji
+            resolving_energy_emoji[i] = energy_emoji
         else:
             LOG.warning(f'missing emoji for {i} energy')
+    resolved_energy_emoji = frozendict(resolving_energy_emoji)
+
+    resolving_spirit_emoji = {}
     for spirit in spirit_names:
         # wrap inner pattern in () so that something like A|B doesn't result in ^SpiritA|B (can match just B)
         # but also compile the inner pattern separately so that invalid syntax like )( doesn't suddenly become valid when wrapped
         r = re.compile(f'^Spirit.*({re.compile(spirit_disambig[spirit]).pattern if spirit in spirit_disambig else spirit})')
         possible_match = [e for e in emojis if r.match(e.name)]
         if len(possible_match) == 1:
-            resolved_spirit_emoji[spirit] = possible_match[0]
+            resolving_spirit_emoji[spirit] = possible_match[0]
         elif possible_match:
             LOG.warning(f'too many possible emoji for {spirit}, please disambiguate between {possible_match}')
         else:
             LOG.warning(f'missing emoji for {spirit}')
+    resolved_spirit_emoji = frozendict(resolving_spirit_emoji)
 
 def adjust_msg(msg: str) -> str:
     if len(words := msg.split()) > 1:
